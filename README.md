@@ -22,10 +22,12 @@ Codex Shell and directly installed plugins use the same Anify Web wire contract,
 
 Anify Codex plugins do not maintain local user workspaces. GM saves and role memories are stored by Anify Engine MCP:
 
+- Prompt and auth tools: `anify_prompt_get`, `anify_auth_status`.
 - Operation tools: `anify_begin_operation`, `anify_pending_turn_get`.
 - Canonical save tools: `anify_save_initialize`, `anify_save_get`.
 - Character memory tools: `anify_memory_search`, `anify_memory_remember`.
 - Gameplay tools: `anify_start_adventure`, `anify_get_context`, `roll_check`, `anify_apply_gm_resolution`, `anify_game_action`.
+- Adventure media tools: `anify_generate_adventure_image`, `anify_generate_adventure_video`, `anify_adventure_media_status`.
 
 The remote save contains one canonical Engine game state. Codex and Anify Web mutate that same state through Engine-owned operations; plugins never submit arbitrary game-state patches. Engine receipts make a retried Shell run replay the original committed tool stages instead of rerolling or duplicating a turn.
 
@@ -68,4 +70,4 @@ The root marketplace installs production packages. The preview marketplace is av
 
 In the current adventure thread, use `$anify-adventure-image` or `$anify-adventure-video`. Anify Web's media buttons invoke the same skills through Codex Shell, continuing the same GM thread. Codex summarizes the committed scene and calls `anify_generate_adventure_image` or `anify_generate_adventure_video` on Engine MCP. Engine never calls Codex Shell.
 
-Inputs are `adventure_session_id`, `summary` (save language, max 4000 characters), and `prompt` (visual instructions, max 8000 characters). Results are `{ kind, status, summary, prompt, url }`. Both tools currently return `status: "mock"` and `url: null`, with no generation, billing or save changes. The future `completed` result requires an asset URL. Skills expose the exact result in an `ADVENTURE_MEDIA` line marker so Web can render and restore cards from thread history.
+Inputs are `adventure_session_id`, `summary` (save language, max 4000 characters), and `prompt` (visual instructions, max 8000 characters); the image tool also accepts an optional `operation_id`. Results are `{ task_id, kind, status, summary, prompt, url, error }`, where `status` is `queued`, `running`, `completed` or `failed`. Only a `completed` result carries an asset `url`; every other status returns `url: null`. Poll an unfinished task with `anify_adventure_media_status` and its `task_id`. Skills expose the exact result in an `ADVENTURE_MEDIA` line marker so Web can render and restore cards from thread history.
